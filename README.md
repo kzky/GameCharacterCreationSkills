@@ -1,8 +1,8 @@
 # 🎮 Game Character Creation Skills
 
-[![Download the 40-second Game Character Creation Skills reel](media/game-character-creation.webp)](media/game-character-creation.mp4?raw=true)
+[![Play the 40-second Game Character Creation Skills reel](media/game-character-creation.webp)](https://cdn.jsdelivr.net/gh/kzky/GameCharacterCreationSkills@033b2a7/media/game-character-creation.mp4)
 
-[Download the demo reel](media/game-character-creation.mp4?raw=true) (40 sec, 720p, 9.18 MB)
+[Watch the demo reel](https://cdn.jsdelivr.net/gh/kzky/GameCharacterCreationSkills@033b2a7/media/game-character-creation.mp4) (40 sec, 720p)
 
 These Codex skills take you from a single concept image to an editable Blender character with a rig, game animations, and a 360° showcase.
 
