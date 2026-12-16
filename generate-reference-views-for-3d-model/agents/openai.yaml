@@ -1,0 +1,14 @@
+interface:
+  display_name: generate reference views for 3d model
+  short_description: Turn a supplied reference image into a high-resolution modeling
+    reference set. Use for requests for an aligned orthographic turnaround sheet and
+    individually refined front, side, and back images of the same subject.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

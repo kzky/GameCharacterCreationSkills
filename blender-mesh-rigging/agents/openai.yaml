@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Mesh Rigging"
+  short_description: "Rig anatomy and thin branches with deform bones, FK and IK"
+  default_prompt: "Use $blender-mesh-rigging to map the supplied mesh’s anatomy and thin branches, rig the moving regions with deform bones, weights and suitable FK or IK controls, then verify the saved rig and original surface."

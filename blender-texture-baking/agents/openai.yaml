@@ -1,0 +1,3 @@
+interface:
+  display_name: "Blender Texture Baking"
+  short_description: "Bake Blender materials and project detail onto LODs"

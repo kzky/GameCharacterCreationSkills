@@ -1,0 +1,31 @@
+{
+  "collection": "01   •   Prism Warden",
+  "view_layer": "ViewLayer",
+  "frame": 1,
+  "dependency_graph_mode": "VIEWPORT",
+  "totals": {
+    "editable_objects": 179,
+    "editable_faces": 557097,
+    "evaluated_occurrences": 256,
+    "generated_instances": 0,
+    "evaluated_faces": 642291,
+    "evaluated_triangles": 1201180
+  },
+  "by_source_type": {
+    "CURVE": {
+      "evaluated_occurrences": 77,
+      "generated_instances": 0,
+      "evaluated_faces": 52500,
+      "evaluated_triangles": 90660
+    },
+    "MESH": {
+      "editable_objects": 179,
+      "editable_faces": 557097,
+      "evaluated_occurrences": 179,
+      "generated_instances": 0,
+      "evaluated_faces": 589791,
+      "evaluated_triangles": 1110520
+    }
+  },
+  "modifiers_with_different_viewport_render_settings": []
+}

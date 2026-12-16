@@ -1,0 +1,14 @@
+interface:
+  display_name: Blender Multiview Modeling
+  short_description: Model from four views and verify geometry in Blender
+  default_prompt: Use $blender-multiview-modeling to reconstruct my subject from
+    the attached views and deliver measured renders with polygon counts.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

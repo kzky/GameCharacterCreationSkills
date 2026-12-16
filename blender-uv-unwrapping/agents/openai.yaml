@@ -1,0 +1,3 @@
+interface:
+  display_name: "Blender UV Unwrapping"
+  short_description: "Preserve existing UVs and pack feature-aware atlases"
