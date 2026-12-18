@@ -1,3 +1,3 @@
 interface:
   display_name: "Blender Game Animation"
-  short_description: "Animate rigged characters with forward gaits and attacks"
+  short_description: "Animate forward movement and attacks suited to each rig"

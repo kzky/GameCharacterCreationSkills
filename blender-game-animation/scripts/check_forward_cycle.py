@@ -1,4 +1,4 @@
-"""Sample one prepared traveling gait in Blender. See references/forward-gaits.md."""
+"""Measure one forward movement cycle in Blender. See references/forward-gaits.md."""
 
 import argparse
 import json
@@ -23,15 +23,21 @@ def arguments():
     parser.add_argument("--root-bone", help="Omit to measure the armature object origin")
     parser.add_argument("--scene", help="Defaults to the saved active scene")
     parser.add_argument("--frames", type=finite_float, nargs=2, required=True)
-    parser.add_argument("--forward", type=finite_float, nargs=3, required=True)
-    parser.add_argument("--up", type=finite_float, nargs=3, default=(0, 0, 1))
+    parser.add_argument("--space", choices=("planar", "3d"), default="planar",
+                        help="Check travel in the support plane (default) or along the full 3D axis")
+    parser.add_argument("--forward", type=finite_float, nargs=3, required=True,
+                        help="Intended world direction, projected onto the plane only in planar mode")
+    parser.add_argument("--up", type=finite_float, nargs=3, default=(0, 0, 1),
+                        help="Support normal or up reference for height and lateral motion")
     parser.add_argument("--step", type=finite_float, default=0.5)
-    parser.add_argument("--max-heading", type=finite_float, default=5.0, help="Degrees")
+    parser.add_argument("--max-heading", type=finite_float, default=5.0,
+                        help="Maximum angle in degrees between net travel and the intended axis")
     parser.add_argument("--min-travel", type=finite_float, default=0.0)
     parser.add_argument("--max-side", type=finite_float)
     parser.add_argument("--plant", action="append", nargs=4, default=[],
                         metavar=("MESH", "VERTEX", "FIRST", "LAST"))
-    parser.add_argument("--max-slip", type=finite_float)
+    parser.add_argument("--max-slip", type=finite_float,
+                        help="Maximum plant drift in the plane perpendicular to --up")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     if args.frames[1] <= args.frames[0] or args.step <= 0:
         parser.error("The frame range and sample step must have positive length")
@@ -44,13 +50,21 @@ def arguments():
     return args
 
 
-def ground_axes(forward, up):
+def travel_axes(forward, up, space):
+    forward = Vector(forward).normalized()
     up = Vector(up).normalized()
-    side = up.cross(Vector(forward).normalized())
+    if not forward.length or not up.length:
+        raise ValueError("Forward and up must both be nonzero")
+    side = up.cross(forward)
     if side.length < 1e-6:
-        raise ValueError("Forward and up must define two distinct directions")
+        if space == "planar":
+            raise ValueError("Planar travel needs a forward direction independent of up")
+        # A vertical flight path has no unique left-right axis. Keep up for height.
+        side = forward.orthogonal()
     side.normalize()
-    return side.cross(up).normalized(), side, up
+    if space == "planar":
+        forward = side.cross(up).normalized()
+    return forward, side, up
 
 
 def scene_object(name, object_type):
@@ -129,7 +143,8 @@ def measure(args):
     if args.root_bone and args.root_bone not in rig.pose.bones:
         raise ValueError(f"Missing bone {args.root_bone!r} on {rig.name}")
 
-    forward, side, up = ground_axes(args.forward, args.up)
+    space = getattr(args, "space", "planar")
+    forward, side, up = travel_axes(args.forward, args.up, space)
     first, last = args.frames
     times = {first, last}
     times.update(first + i * args.step for i in range(1, math.ceil((last - first) / args.step)))
@@ -161,9 +176,11 @@ def measure(args):
 
     start = root_path[0]
     offsets = [point - start for point in root_path]
-    travel = offsets[-1].dot(forward)
-    lateral = offsets[-1].dot(side)
-    heading = math.degrees(math.atan2(abs(lateral), travel)) if travel or lateral else None
+    net = offsets[-1]
+    travel = net.dot(forward)
+    lateral = net.dot(side)
+    off_axis = net.cross(forward).length if space == "3d" else abs(lateral)
+    heading = math.degrees(math.atan2(off_axis, travel)) if travel or off_axis else None
     max_side = max(abs(offset.dot(side)) for offset in offsets)
     duration = (last - first) * scene.render.fps_base / scene.render.fps
     contacts = [plant.report(up) for plant in plants]
@@ -176,7 +193,9 @@ def measure(args):
     report = {
         "scene": scene.name, "rig": rig.name, "root_bone": args.root_bone, "frames": [first, last],
         "rig_playback": rig_playback(rig),
-        "samples": len(root_path), "forward_world_unit_vector": list(forward),
+        "samples": len(root_path), "space": space, "forward_world_unit_vector": list(forward),
+        "side_world_unit_vector": list(side), "up_world_unit_vector": list(up),
+        "root_displacement_world": list(net), "net_vertical_travel": net.dot(up),
         "distance_unit": "Blender world unit", "duration_seconds": duration,
         "forward_travel": travel, "forward_speed_per_second": travel / duration,
         "net_side_travel": lateral, "max_side_excursion": max_side,
@@ -195,4 +214,4 @@ if __name__ == "__main__":
     print(json.dumps(result, indent=2, allow_nan=False), flush=True)
     failed = [name for name, passed in result["checks"].items() if not passed]
     if failed:
-        raise RuntimeError("Gait check failed: " + ", ".join(failed))
+        raise RuntimeError("Forward movement check failed: " + ", ".join(failed))
